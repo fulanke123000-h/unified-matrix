@@ -1,0 +1,12 @@
+{
+  "_note": "hub 发布元数据。包内开发版本号（v3.6.x）在 SKILL.md frontmatter 的 `version:` 字段（v3.6.97 起为单一真源，check_update.py 读它），与本文件无关——维护者并非每次迭代都上传，hub 发布版本号更新频率远低，两套编号不可比对。故更新检查不看版本号，只看发布产物身份（ETag / Last-Modified）：与本文件记录的基线比较，不同即远端已更新。维护者每次发布后用 `python verifier/check_update.py --remember` 刷新基线。",
+  "skill": "unified-matrix",
+  "display_name": "有易元矩阵",
+  "hub_url": "https://skillhub.cn/skills/user_7fe4e887/meta-matrix",
+  "hub_slug": "@user_7fe4e887/meta-matrix",
+  "download_api": "https://api.skillhub.cn/api/v1/download?slug=%40user_7fe4e887%2Fmeta-matrix",
+  "published_etag": "\"d3af1b62327e1d5abef123157b16d8d7\"",
+  "published_last_modified": "Thu, 17 Sep 2026 16:33:32 GMT",
+  "published_bytes": 545304,
+  "baseline_recorded_at": "2026-09-18"
+}

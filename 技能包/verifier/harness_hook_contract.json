@@ -1,0 +1,47 @@
+{
+  "contract_name": "unified_matrix_audit_verifier",
+  "_version_note": "v3.6.99 起**本文件不再放版本号**：本文件是纯文档契约、运行时不被任何脚本读取，为它手工同步版本号＝纯维护负担、零功能价值（且曾静默过期，v3.6.83 修过一次）。包版本以 SKILL.md frontmatter 的 `version:` 为唯一真源。",
+  "purpose": "在交付物发送给用户之前，对执行审计（v3.6.99 分账：11 项可核验 + 6 项移交异主体登记）做「外部痕迹」核验，取代同一实例的自陈。",
+  "environment_note": "WorkBuddy 桌面版/CLI（与 CodeBuddy CLI 同源）支持 hooks，配置在 ~/.workbuddy/settings.json 的 hooks 字段（格式同 Claude Code）。本契约由同目录 run_as_hook.py 实现，挂到 Stop 事件即可在交付物发出前自动调用。",
+  "trigger": {
+    "event": "Stop",
+    "timing": "在 L5 输出前闸门判定之后、实际发送用户之前",
+    "condition": "当本轮产出为「全量/中等响应」或「完整报告」时触发；轻量/仅追问模式跳过"
+  },
+  "input_payload": {
+    "deliverable": {
+      "type": "string",
+      "desc": "交付物全文（markdown），须含执行审计第 12 项要求的四个常驻 🔴 必写节（现在是什么情况／信息可靠性声明／问题卡在哪个层面／局中各自被什么驱动）"
+    },
+    "tool_log": {
+      "type": "object|null",
+      "desc": "工具调用日志：含 L1-O 闸门判定(PASS/HOLD)、各参考文件 Read 记录、检索记录。无则传 null（对应检查判 NEED_EXTERNAL）",
+      "schema": {
+        "gate_decision": "string(PASS|HOLD)",
+        "reference_reads": ["string"],
+        "retrieval_log": ["string"]
+      }
+    },
+    "gate_transcript": {
+      "type": "object|null",
+      "desc": "关键闸门问题的用户真实作答结构化记录。无则传 null",
+      "schema": {
+        "items": [{"gate": "string", "question": "string", "user_answer": "string|null"}]
+      }
+    }
+  },
+  "output": {
+    "type": "object",
+    "schema": {
+      "total": "int",
+      "pass": "int",
+      "fail": "int",
+      "need_external": "int",
+      "warn": "int",
+      "overall": "string(PASS|FAIL)",
+      "verdicts": [{"item": "int", "name": "string", "status": "string(PASS|FAIL|NEED_EXTERNAL|WARN)", "evidence": "string"}]
+    },
+    "gate_rule": "任一 fail > 0 → overall=FAIL，交付物不得发送，须回执行审计自检补全；need_external 不计入 fail，但须在交付物中显式标注「外部痕迹缺失，本次未完整核验」；warn（启发式疑似，如按需框架投影信号命中但未见 Read）不计入 fail、不阻断，仅在 systemMessage 提示补读"
+  },
+  "invariant": "验证器只读取外部 artifact，绝不接受模型自陈的「我跑了/我考虑了」。缺少必需外部痕迹时判 NEED_EXTERNAL，不得默认 PASS。"
+}
