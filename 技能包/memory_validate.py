@@ -213,7 +213,15 @@ def _resolve_ledger():
 def main():
     ledger = _resolve_ledger()
     if ledger is None:
-        print("[memory_validate] ledger 不存在，视为通过（尚未产生记忆）。")
+        # 【v3.6.142 修】旧版此处报「ledger 不存在，视为通过」——把「找不到账本」与
+        # 「确实尚未产生记忆」混为一谈，属**取证器静默失真**（元教训 5）：cwd 不对时
+        # 本校验静默 PASS，形同虚设。改为**显式 WARN，不再声称「通过」**。
+        # 来源：2026-09-30 元测试——专家团查出「缺一维时系统自己发不出信号」，
+        # 按「跨形态回灌」规程回查 skill，确认同类问题在此，故修。
+        print("[memory_validate] WARN：未在任何已知位置找到 ledger —— 本项**未生效**。")
+        print("  两种可能：① 确实尚未产生记忆（正常）；② 当前位置不是项目 working dir。")
+        print("  ⇒ 无法在本地区分二者，故不判「通过」，只报 WARN（不阻断）。")
+        print("  若已产生记忆，请到项目目录重跑，或用 MEMORY_LEDGER 显式指定路径。")
         sys.exit(0)
     errors = validate(ledger)
     if errors:
