@@ -1,8 +1,22 @@
-# 记忆子系统（v3.6.70 · 可验证状态机 · default-on）
+---
+reference_for: unified-matrix
+module: memory-subsystem
+status: reference_module
+description: 记忆子系统——可验证状态机（账本 / 写门禁 / 校验）。**元层·非用户点名**：触发见「按需候选·确定性触发索引」的记忆层条目。本文件为 unified-matrix 的参考模块，非独立技能。
+---
+
+# 记忆子系统（· 可验证状态机 · default-on）
+
+> **📌 速读摘要**（★ **读它 ≠ 读全文，但足以判断「要不要深读」**）
+> - ★ **它是什么**：记忆子系统——可验证状态机（账本／写门禁／校验）
+> - ★ **对象是谁**：本轮出现记忆触发信号（纠正/偏好/决策/具体值）时
+> - ★ **归属层**：**记忆层**（事件触发） ｜ ★ **加载**：按需（命中触发条件才读）
+> - ★ **关键节**：24 0. 分层（解开"定义同步"与"记忆持久"的／ 37 1. 状态分类学（type 枚举）／ 60 2. 账本条目 schema／ 90 3. 写门禁（WAL ＋ 确认门 ＋ 机制三／ 108 4. 读回/检索纪律（最难的一半是"读"）
+> - ★ **分工**：要**用它** ⇒ 见 `SKILL.md`「运行纪律」；要**理解它** ⇒ 继续读本文件。
 
 > 本参考在「场景来」时加载（判定：`记忆`/`上次`/`我之前说过`/跨任务先验注入/纠正沉淀/项目态续接 任一信号出现）。
 > 设计判据：把"无状态纯度"升级为**"可溯源的状态"**。任何持久状态必须**异主体可验**——
-> 封死 self-improving / proactive-agent 式"agent 自写自引"的自陈（比较报告 D 级）。机制三（v3.6.26 强制独立子 agent 鉴证）
+> 封死 self-improving / proactive-agent 式"agent 自写自引"的自陈（比较报告 D 级）。机制三（强制独立子 agent 鉴证）
 > 只是本子系统**写门禁的一个输入**，不是全貌。
 
 ---
@@ -30,9 +44,16 @@
 | `reflection` | 反思（agent 自身推导出的原则） | 须机制三 or 用户确认才 confirmed |
 | `lesson` | 元教训级可复用原则 | 近 permanent，需确认门 |
 | `preference` | 用户偏好/立场 | 长衰，需确认门 |
-| `project_state` | 项目态（七卷本/中智整改等活物） | 随项目活，频繁更新 |
+| `project_state` | 项目态（书稿/中智整改等活物） | 随项目活，频繁更新 |
 | `calibration` | 校准（哪些源可靠/哪些论断错） | 触事件失效 |
 | `prior` | 领域先验 | 长衰，注入时需显式标源 |
+
+> **★ 涌现尝试记录（用 `calibration` 类型，不新增 type）**：当技能对"创生（E）"给出过**催化培育方向**、用户去试之后，**必须**把结果记成一条 `calibration`——
+> - `payload`：**试了什么方向 ／ 依据是什么 ／ 结果如何 ／ 是否真的长出了新东西**；
+> - `provenance.source`：`user_stmt`（用户回报结果）；
+> - **不美化**：没成就是没成——"事后解释说其实成了"会让这条记录**失去校准价值**。
+>
+> **为什么值得记**：必可然说"路必然存在"，但**走不走得通只能靠试**；**这些记录是唯一能让"什么条件下新东西会出现"积累起来的东西**（否则每次都在原地重新猜）。
 
 ---
 
@@ -45,6 +66,10 @@
   "scope": "global|temp|domain:<任意主题>|project:<任意项目>（< >内非空）",
   "payload": "…",
   "provenance": {"source": "task_id|user_stmt|mechanism3_verdict", "at": "ISO8601", "evidence": "…"},
+  "spatiotemporal": {
+    "at": "YYYY-MM-DDTHH:MM:SS±hh:mm",
+    "place": {"province": "…", "city": "…", "county": "…"}
+  },
   "confidence": "0.0-1.0 或区间字符串",
   "confirmations": 0,
   "status": "tentative|confirmed|archived",
@@ -70,6 +95,13 @@
    - 强信号（用户显式"记住这个" / 3 次独立任务印证 / 高利害领域）→ 升 confirmed；
    - 高利害且涉及他人/组织评价 → 仍须显式升级并标注 provenance。
 3. **机制三输入**：凡属**分析派生**条目（reflection/calibration/prior 类由诊断推导者），升 confirmed **额外过机制三**（主→子→裁判三方鉴证 sign-off）方算 confirmed。机制三在此只是写门禁的一个输入。
+4. **★ 时空坐标必填（user 2026-09-28 定调）**：**任何事件记录**——用户与 agent 的对话、**用户反馈的实践**、诊断结论——**都必须带时空坐标**，缺失即视为不完整条目。
+   - **时间**：`YYYY-MM-DDTHH:MM:SS±hh:mm`（**年月日时分秒**，取事件当时，不取回忆时）；
+   - **地点**：**省市县**（用户所在地 / 事件发生地）；不明写 `"unknown"` 并在 `evidence` 里说明**为什么不明**，**不得留空**；
+   - **写入门禁兜底**：暂存条目若缺 `spatiotemporal`，`memory_hook.py` 用**落盘时刻**补时间、`place` 补 `unknown`，并在回执里**报出"有几条被自动补"**（守"让静默可见"）。
+   - **为什么必须有（这两项确实改变分析结论）**：
+     - **时间**：同一句话在不同时点含义不同（"公司要改革"在年会上 vs 深夜私聊）；时效判断（`valid_until` 的基准）；事件顺序（因果）。
+     - **地点**：同一个人在**单位** vs **家里**说同一句话，性质不同；**省市县决定制度环境**（社保／落户／地方政策／文化语境）——**它正是"条件"那一项的具体内容**（七种人的"条件"、地方差异、跨地域比较都要靠它）。
 
 ---
 
@@ -101,7 +133,7 @@
 
 ## 7. 时态/有效性窗口（valid_until ＋ 事件触发）
 
-- 条目带 `valid_until`：`ISO8601` 或 `event:ORG_CHANGE` 等事件锚（借 v3.6.44 硬时间节点×应期双轴）。
+- 条目带 `valid_until`：`ISO8601` 或 `event:ORG_CHANGE` 等事件锚（借  硬时间节点×应期双轴）。
 - 非仅衰减计时：事件可即时作废。如组织层级记忆绑"组织变更即失效"。
 - 过期未续 → 标 `archived`（留痕不删），或触发一次确认询问。
 - 事件作废由 `memory_maintain.py invalidate --event ORG_CHANGE` 驱动：把所有 `valid_until=="event:ORG_CHANGE"` 的 live 条目追加 archived 墓碑（`archive_reason="event:ORG_CHANGE"`）。**关键**：#4 事件锚逻辑校验器**不自判过期**——事件是否发生是外部事实，作废完全由显式 `invalidate` 命令触发，validator 不对 `event:*` 锚做时间过期的 FAIL（避免凭空判死）。
@@ -119,7 +151,7 @@
 6. **墓碑语义**：带 `supersedes` 的行必须 `status=="archived"` 且 `archive_reason ∈ {attenuation_90d, conflict_resolved, event:ORG_CHANGE, manual_wipe}`（枚举外/缺 → FAIL）；**不再要求目标 archived**（旧约束与 append-only 矛盾——旧行 status 不可改）；双 tombstone（同一目标被多条墓碑取代）→ FAIL；`supersedes` 指向 id 必须存在。
 7. （NOTICE，非 FAIL）末尾统计 last_used_at 超 30d 的 live 条目，打印 `NOTICE: N 条 live 条目超过 30d 未用`；仅派生降级提示，不写账本、不阻断（exit 仍 0）。
 
-接入 `audit_verifier.py` 为**伴侣检查**（不计入 11 项可核验审计，守 v3.6.67 纪律）：ledger 存在即跑、失败 FAIL；**ledger 不存在时，若交付物自陈写了记忆（命中 `MEMORY_LEDGER`/`memory_stage.py`/「已写入 ledger」等）→ 判 FAIL**（该自陈无外部痕迹支持，v3.6.115）；validator 本身缺失（取证通道断裂）→ 亦判 FAIL。
+接入 `audit_verifier.py` 为**伴侣检查**（不计入 11 项可核验审计，守  纪律）：ledger 存在即跑、失败 FAIL；**ledger 不存在时，若交付物自陈写了记忆（命中 `MEMORY_LEDGER`/`memory_stage.py`/「已写入 ledger」等）→ 判 FAIL**（该自陈无外部痕迹支持）；validator 本身缺失（取证通道断裂）→ 亦判 FAIL。
 
 ---
 
