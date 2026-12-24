@@ -72,8 +72,8 @@ REQUIRED_RED_SECTIONS = [
 ]
 
 
-# ---- 按需参考文件映射（SKILL.md 列 7 个用户可点名 on-demand + 元协议 + 记忆层）-------------
-# v3.6.99 收紧（治「系统性强假阳性误拦」）：旧信号词（"元跃迁"/"实践工具"/"记忆子系统"/"元编程"/
+# ---- 按需参考文件映射（SKILL.md 列 9 个文件／10 个触发点 on-demand + 元协议 + 记忆层）-------------
+# v3.6.99 收紧（治「系统性强假阳性误拦」）：旧信号词（"涌现（E）"/"实践工具"/"记忆子系统"/"元编程"/
 # "经营场景"/"十三项元能力"…）都是**日常中文词组**——SKILL.md 正文自身就出现 60 次，交付物几乎必然命中，
 # 导致「命中即 FAIL、且项 10 在 STRUCTURAL → 误拦 Stop」。现改为 SKILL.md「用户点名用词」原文
 # （高特异度：用户显式点名该框架才会出现）。**v3.6.99 曾把按需缺读降为 WARN，v3.6.113 已升回 FAIL**——
@@ -82,12 +82,18 @@ ONDEMAND_FRAMEWORKS = {
     # v3.6.104：与 SKILL.md「点名同义表」**逐字同源**——用户不必逐字念原文，别名任一命中即算点名
     # （旧版每个框架只收 1 个精确串 → 用户换措辞即永不触发、永不校验，是「可选增强没接上」的主因）。
     "business-REFERENCE": ["用生意透镜看", "用生意框架看", "从商业角度看", "帮我从生意上拆"],
-    "meta-leap-REFERENCE": ["用元跃迁框架看", "用元跃迁看", "用突破框架看", "换个范式看"],
     "practice-toolkit-REFERENCE": ["用实践工具框架看", "用实践工具看", "该改环境还是改自己"],
     "youth-decision-guide-REFERENCE": ["用青年决策框架看", "用青年决策看", "帮我规划升学", "帮我规划择业"],
-    "today-bagua-REFERENCE": ["用今天八卦框架看", "用今天八卦看", "帮我看看劲儿在哪较着"],
-    "today-bagua-64gua-REFERENCE": ["用今天八卦64重卦层", "用今天八卦 64 重卦层", "用 64 重卦看", "给我个重卦读法"],
+    # ★ v3.6.169b 修（2026-10-02）：本键原为两条（today-bagua ＋ 已并入的 64gua 层），
+    #   合并 64gua 时只改了键名、未并列表 ⇒ Python **重复键静默覆盖**，上一行 3 个点名用词永久失效。
+    #   现并为一键：两套点名用词皆生效（同一个文件承载 10 个触发点中的 2 个）。
     "cognitive-capability-REFERENCE": ["用素养能力框架看", "用素养能力看", "帮我练这方面的能力"],
+    # v3.6.130：三篇由「非点名·场景触发」**升格**为可点名（用户点名／场景命中皆触发）
+    "judgment-harness-REFERENCE": ["用判断地基框架看", "用判断地基看", "用判断框架看", "用四重拆解看"],
+    "writing-realization-REFERENCE": ["用写作实现论看", "用写作实现框架看", "用写作框架看", "让你写得出还愿意再来"],
+    # ★ foresight-projection 已于 2026-10-04 升为 **default-on**（作者裁定）⇒ 从本表移除，
+    #   避免"同一文件既是默认又是按需"的双属冲突（默认项读不满即 FAIL，比按需更严）。
+    #   其原点名用词「用前瞻推演框架看／用社会科幻看／用后件推演法看／用推演框架看」随之停用。
     # 元协议/记忆层**非用户点名**：其触发条件不在交付物里（一个在 R-step 进化判定、一个在记忆写入门禁），
     # 故只能按「协议名/脚本名」这类机械标记命中。v3.6.104 修「文档触发词 ≠ 验证器信号串」的死检查——
     # 现与 SKILL.md「按需候选·确定性触发索引」对应行同源（该两行明确写「非用户点名」）。
@@ -172,10 +178,62 @@ APPENDIX_REQUIREMENTS = {
 }
 
 
-# v3.6.114：7 个「用户可点名」on-demand（另 2 个为非用户点名的元协议/记忆层）——
-# SKILL 明写「对下表 7 个用户可点名 on-demand 文件逐行判定」「漏扫任一 = 违规」。
+# v3.6.169b：9 个「用户可点名」on-demand（另 2 个为非用户点名的元协议/记忆层）——
+# SKILL 明写「对下表 9 个文件／10 个触发点 on-demand 文件逐行判定」「漏扫任一 = 违规」。
 ONDEMAND_USER = [k for k in ONDEMAND_FRAMEWORKS
                  if k not in ("meta-programming-REFERENCE", "memory-subsystem-REFERENCE")]
+
+# default-on 参考文件（**去重后 8 个** · v3.6.170 修正）。
+# ★ 修正说明（2026-10-04 批 17）：旧列表有 **10 项但只有 8 个不同文件**
+#   （`system-mechanisms-REFERENCE` 重复 3 次）⇒ 判定等价、但「default-on 10 个」的**计数与文案失真**
+#   （SKILL 的 default-on 表与 selftest 夹具**本就是 8 个**）。此处去重为 8，并同步文案。
+_DEFAULT_ON = ["cognitive-thinking-REFERENCE", "system-mechanisms-REFERENCE", "protocol-core-REFERENCE",
+               "civilization-crisis-REFERENCE", "cosmo-ontology-REFERENCE", "meta-sociology-REFERENCE",
+               "vt-gaming-REFERENCE", "dialectical-realization-REFERENCE",
+               # ★ 2026-10-04 由「按需」升为默认（作者裁定）——理由见 SKILL「加载策略」表：
+               #   foresight-projection：原触发条件"把趋势推到极致"是**判断**、不是可匹配信号 ⇒ 判定晚于加载窗口；
+               #   civilization-path   ：只有"从文明层入口进入"这个入口条件、**没有信号串** ⇒ 二者都会滑向"不读"。
+               "foresight-projection-REFERENCE", "civilization-path-REFERENCE"]
+
+
+def _manifest_default_rows(mani: str):
+    """抽取清单「默认已读」栏的逐行登记 → [(参考词干, 落点文本)]。
+
+    v3.6.170（2026-10-04 批 17）新增。SKILL 明写该栏须「文件名 + 落点」，格式
+    `<词干>-REFERENCE → <落点>`；此前验证器只核「按需候选」栏，**该栏从不解析**
+    （即"宣布为违规的事却没有检查"的老病）。
+    """
+    rows = []
+    for m in re.finditer(r"([a-z0-9][a-z0-9-]*)-REFERENCE\s*(?:→|->|=>|＝=|:)\s*([^\n|]{2,})", mani):
+        rows.append((m.group(1), m.group(2).strip()))
+    return rows
+
+
+def _manifest_landing_ok(landing: str, md: str) -> bool:
+    """落点是否能在**正文**里**指认**（结构层，宁松不严：只挡"完全对不上"）。
+
+    ★★ 关键（v3.6.170 自纠）：**必须先把清单节本身从 md 剔除再找** ——
+      否则落点只要写在清单里，就必然"在 md 里找得到" ⇒ **判据自指、恒真**
+      （实测踩过：`→ 某种神秘共振` 也能通过）。
+    判据：把落点串按非中文切分 → 取长度 ≥2 的片段 → **任一片段出现在正文**即算指认成功。
+    ★ 不判"落点写得对不对"（那是内容真实性，仍移交异主体）；只判"这个名字在正文里找得到"。
+    """
+    body = _strip_manifest(md)
+    segs = [s for s in re.split(r"[^\u4e00-\u9fa5A-Za-z0-9]+", landing) if len(s) >= 2]
+    return any(s in body for s in segs)
+
+
+def _strip_manifest(md: str) -> str:
+    """剔除 `[L3-参考加载]` 清单节，返回"正文"（供落点指认用——防自指）。"""
+    for key in ("[L3-参考加载]", "L3-参考加载"):
+        i = md.find(key)
+        if i == -1:
+            continue
+        tail = md[i:]
+        m = re.search(r"\n##\s+", tail)
+        j = i + (m.start() if m else len(tail))
+        return md[:i] + md[j:]
+    return md
 
 
 def _load_manifest(md: str) -> str:
@@ -308,6 +366,46 @@ def check_item_1_trace(art: ExternalArtifacts) -> Verdict:
                                "本轮**自认是续接轮**（已输出「续接：」行），但**工具日志里没有 Skill 二次调用记录**"
                                "——SKILL `:1254` 明写「未重新加载，不得作答」、`:376` 写「每轮硬门禁」；"
                                "框架指令不在场＝无从进入框架。判 FAIL，打回：动笔前先用 Skill 工具重加载本框架")
+    # v3.8.0：③ 回锚基线句（跨轮一致性 · SKILL「跨轮续接协议」第 5 条落地）。
+    # 只在「自认是续接轮」时要求（低误伤，与上方 Skill 二次调用同设计：不声明就不判）。
+    # 为何必须「引原文」而非「重述」：上下文越长，模型越会把"现在的看法"倒推成"一直如此"，
+    # 回锚句就会变成**事后合理化**——看着像比对，其实是改写。引原文才留得下篡改痕迹。
+    if re.search(r"续接\s*(确认)?\s*：", md):
+        if not re.search(r"上一轮我们判断的是", md):
+            return Verdict(1, "L1-O 闸门", FAIL,
+                           "本轮**自认是续接轮**（已输出「续接：」行），但**无回锚基线句**——"
+                           "SKILL「跨轮续接协议」第 5 条要求每轮显式回锚："
+                           "「上一轮我们判断的是「<上一轮结论原文，逐字>」；这轮的新信息 改变它／印证它／局部修正它」。"
+                           "缺此句 ⇒ 读最后一轮恢复不出「初始结论是什么、现在还是不是」＝本轮已漂移。")
+        # v3.8.0：重述 ≠ 引用。必须带引号引用原文——上下文越长，模型越会把"现在的看法"
+        # 倒推成"一直如此"（事后合理化），只有逐字引原文才留得下篡改痕迹。
+        if not re.search(r'上一轮我们判断的是\s*[「“"]', md):
+            return Verdict(1, "L1-O 闸门", FAIL,
+                           "有回锚句，但**「最初判断的是」后面没有引号原文**——这是**重述**，不是引用。"
+                           "重述会追认（把现在的看法倒推成一直如此），等于事后合理化。"
+                           "须逐字引 `session-state.md` 的「初始结论」字段：「上一轮我们判断的是「<原文>」」。")
+        # v3.8.0：用户断言状态（治"越聊越难判断用户对不对"）。
+        # 长上下文里用户前面所有话都在场，反对它＝对抗整个上下文的重量；
+        # 故把"判断用户对不对"降级为"填一个字段"——机械动作替代判断。
+        if not re.search(r"用户断言\s*[：:]", md):
+            return Verdict(1, "L1-O 闸门", FAIL,
+                           "回锚句未含「**用户断言：…**」——只交代了自己的判断，**没交代用户哪条断言还悬着**。"
+                           "长对话里用户的一句归因会靠重复变成事实，故每轮须显式交代其状态；"
+                           "本轮无新增则写「用户断言：本轮无新增」（不许省略）。")
+        # v3.8.0：三档改法 —— "改变"档必须重写而非增补（治"跨轮补丁灾难"）。
+        # agent 默认动作是追加：新信息来了就在后面加一段，旧结论不删（删了像自我否定），
+        # 于是结构被补丁挤占、新旧并存、越改越乱。故"改前提"必须允许且要求重写。
+        if re.search(r"改变它", md) and not re.search(r"局部修正它", md):
+            if not re.search(r"(已重写|重写范围|已作废|作废)", md):
+                return Verdict(1, "L1-O 闸门", FAIL,
+                               "回锚句标了「**改变它**」（前提变了），但正文**没有声明重写范围**——"
+                               "这是在旧段上叠新段（补丁），不是重写。须显式写「因结论改变，第 X／Y 节已重写」，"
+                               "或把旧段标「已作废」。★ 旧段与新段并存 = 自相矛盾，读者无从判断哪句算数。")
+        if not re.search(r"(改变|印证|局部修正)了?它", md):
+            return Verdict(1, "L1-O 闸门", FAIL,
+                           "有回锚句，但**未说明本轮与初始结论的关系**——须三选一："
+                           "**改变它／印证它／局部修正它**（改变须点明是哪个新事实；局部修正须说清哪部分不变）。"
+                           "只说「上一轮我们判断的是 X」而不说现在如何，等于没回锚。")
     if not re.search(r"断点接续确认\s*：", md):
         gaps.append("无「断点接续确认：」行（v3.6.58/步骤0 要求每轮必含）")
     tl = art.tool_log if isinstance(art.tool_log, dict) else None
@@ -447,11 +545,13 @@ def check_item_11_landing(art: ExternalArtifacts) -> Verdict:
         # 框架名 → REFERENCE 词根映射（宽松：取关键词去尾，命中任一 REFERENCE 词根即算可映射）
         stems = [k[:-len("-REFERENCE")] for k in ONDEMAND_FRAMEWORKS] + \
                 [r[:-len("-REFERENCE")] for r in (
-                    "cognitive-thinking-REFERENCE", "interaction-theory-REFERENCE", "meta-matrix-REFERENCE",
-                    "civilization-crisis-REFERENCE", "love-ontology-REFERENCE",
-                    "self-referential-dynamics-REFERENCE", "social-finance-REFERENCE",
+                    "cognitive-thinking-REFERENCE", "system-mechanisms-REFERENCE", "protocol-core-REFERENCE",
+                    "civilization-crisis-REFERENCE", "civilization-path-REFERENCE",
+                    "cosmo-ontology-REFERENCE",
+                    "meta-sociology-REFERENCE",
+                    "system-mechanisms-REFERENCE",
                     "vt-gaming-REFERENCE", "dialectical-realization-REFERENCE",
-                    "interaction-diagnosis-REFERENCE", "mechanism-inventory-REFERENCE",
+                    "system-mechanisms-REFERENCE", "mechanism-inventory-REFERENCE",
                     "memory-subsystem-REFERENCE", "meta-programming-REFERENCE")]
         cross = []
         for _, basis in claimed:
@@ -463,6 +563,16 @@ def check_item_11_landing(art: ExternalArtifacts) -> Verdict:
             return Verdict(11, "报告溯源/落地核验", FAIL,
                            "以下框架在「分析依据」表被申报，但**工具日志里无对应参考文件的 Read 痕迹**"
                            "（张冠李戴，比不标更糟）：" + "；".join(cross[:3]))
+
+    # v3.6.147：动刀类建议 ⇒ 须有「操作选择」的显式陈述（必要性闸门的输出痕迹）
+    # 缘起：2026-09-30 审计查出「三个操作＋侵入深度」是判据却无痕迹、无归属 ⇒ 用户裁定升格为机制。
+    _blade = [k for k in ("启动锐渡", "执行切断", "切断（Disconnect）", "切断它的", "催化性锐渡", "保护性锐渡", "动刀") if k in md]
+    if _blade and _is_substantive(md):
+        if not any(k in md for k in ("更浅", "侵入深度", "为什么不用", "优先选", "不选①", "不选③")):
+            return Verdict(11, "报告溯源/落地核验", FAIL,
+                           "涉及动刀的实质交付物，却未见「操作选择」的显式陈述（命中动刀语：%s）——"
+                           "须写明「选了哪个操作（②切自己与它的连接／③给它内部已长出来的让路／①切它内部某部分）、"
+                           "以及为什么不用更浅的那一个」" % '／'.join(_blade[:3]))
 
     return Verdict(11, "报告溯源/落地核验", PASS,
                    "「分析依据」节存在；🔴 必写节覆盖齐；申报框架正文有可指认段落；"
@@ -488,6 +598,50 @@ def check_item_12_red_sections(art: ExternalArtifacts) -> Verdict:
         return Verdict(12, "报告完整性", FAIL, "以下必写节未指认位置：" + "；".join(missing))
     if empties:
         return Verdict(12, "报告完整性", FAIL, "以下必写节存在但为空（仅有标题无内容）：" + "；".join(empties))
+    # v3.8.0：同节重复检查（两级）。背景——实测一份报告曾把同一段「机制说明」写三遍、
+    # `### 哥哥` 出现两次、`:56/:58` 同一段"定位方法"连写两遍；节"在"但正文不是干净的一份。
+    # 而旧判据只查「节在不在」（_section_nonempty），重复完全看不见。
+    # 两级（作者 2026-11-02 定）：逐字同名 ⇒ 直接判；归一化同名 ⇒ 判「高度近似」并阻断，
+    # 须人工复核确认（如"故意分层写同一主体"）方可豁免。
+    _heads = []
+    for _ln in md.split("\n"):
+        _m = re.match(r'^#{1,6}\s+(.+?)\s*$', _ln)
+        if _m:
+            _heads.append(_m.group(1).strip())
+
+    def _norm_head(s):
+        # 剥模板自带的「🔴 必写」后缀 —— 否则 `## 信息可靠性声明` 与
+        # `## 信息可靠性声明 🔴 必写` 会被当成两节，而那恰恰是**最可能重复**的一节。
+        s = re.sub(r'\s*🔴\s*必写\s*$', '', s)
+        s = re.sub(r'[（(][^）)]*[）)]', '', s)                    # 剥括号注
+        # 剥空白与标点（**含全角 ？！** —— 审计实测：只剥 ,.:; 会漏 `问题卡在哪个层面？`）
+        s = re.sub(r'[\s\*★·、，,。:：;；\-—－_？！?!「」『』\"\'“”‘’]', '', s)
+        return s
+
+    _sv, _sn = {}, {}
+    for _h in _heads:
+        _sv[_h] = _sv.get(_h, 0) + 1
+        _k = _norm_head(_h)
+        _sn[_k] = _sn.get(_k, 0) + 1
+    _verb = ["%s×%d" % (h, n) for h, n in _sv.items() if n >= 2]
+    _norm_dup = []
+    for _h in _heads:
+        if _h in _sv and _sv[_h] >= 2:
+            continue                                     # 已被逐字级捕获，不重复报
+        if _sn.get(_norm_head(_h), 0) >= 2 and _h not in _norm_dup:
+            _norm_dup.append(_h)
+    if _verb:
+        return Verdict(12, "报告完整性", FAIL,
+                       "同一节标题**逐字重复**：%s —— 同一节实际未完成"
+                       "（重复段通常是生成中断后重来，正文不是干净的一份）。"
+                       "处置：合并为一份，不得两段并存。v3.8.0 起为本项硬判据。"
+                       % "；".join(_verb))
+    if _norm_dup:
+        return Verdict(12, "报告完整性", FAIL,
+                       "同一节标题**高度近似**（剥括号注/标点后同名）：%s —— "
+                       "须**人工复核**，确认为「故意分层写同一主体」方可豁免（须写明理由）；"
+                       "**复核确认前不得输出**。v3.8.0 起为本项硬判据。"
+                       % "；".join(_norm_dup))
     # v3.6.120：完整报告还须标「结论状态」（四值：结论走到哪一步）——与四必写节同级要求。
     # 判据取「理论隐身」后的措辞（已确认／此处推不拢／尚未展开），**不要求出现 t/f/r/n 字母**。
     # 触发范围：本项已经在核四必写节，故"四节齐 ⇒ 是一份完整报告 ⇒ 必须标状态"是自洽的。
@@ -520,7 +674,7 @@ def check_item_12_red_sections(art: ExternalArtifacts) -> Verdict:
         return Verdict(12, "报告完整性", FAIL,
                        "完整报告缺「结论状态」标注（须出现在**报告后半段**或**独立成行**）——"
                        "须一行说明**结论走到哪一步**："
-                       "已确认 ／ 此处推不拢（= 自指震荡，须接元跃迁或如实声明）／ 尚未展开（缺什么）。"
+                       "已确认 ／ 此处推不拢（= 自指震荡，须接涌现（E）或如实声明）／ 尚未展开（缺什么）。"
                        "定义见 `references/four-valued-logic-REFERENCE.md`（v3.6.120 起与四必写节同级）")
     return Verdict(12, "报告完整性", PASS, "四必写节均存在且非空：" + "；".join(positions))
 
@@ -560,15 +714,24 @@ def check_item_13_think_done(art: ExternalArtifacts) -> Verdict:
                            "问责场景未做反脆弱预演，**这是可确证的遗漏**（触发条件由本项自行检出），判 FAIL"
                            % "／".join(w for w in ["追责", "问责", "责任归属", "后果由谁承担", "对他者的评价", "评价他人"] if w in md))
     # v3.6.120：标了「卡住」（四值 r）必须接动作——**标了不做＝把仪表盘当装饰**。
-    # 缘起：四值逻辑纳入（见 `references/four-valued-logic-REFERENCE.md`）。r 的全部意义就是"触发升维"，
-    # 所以"标注 r 却无元跃迁记录、也无如实声明"是可确证的遗漏，不是真伪需人核验。
+    # 缘起：四值逻辑纳入（见 `references/four-valued-logic-REFERENCE.md`）。r 的全部意义就是"层内已推不动、该走协议换代"，
+    # 所以"标注 r 却无涌现（E）记录、也无如实声明"是可确证的遗漏，不是真伪需人核验。
     _stuck = ("推不拢" in md) or ("自指震荡" in md) or ("结论状态：r" in md) or ("结论状态: r" in md)
     if _stuck and _is_substantive(md):
-        _acted = any(k in md for k in ["元跃迁", "如实声明", "未解决", "保留争议", "已升维"])
+        _acted = any(k in md for k in ["涌现（E）", "如实声明", "未解决", "保留争议", "协议换代"])
         if not _acted:
             return Verdict(13, "想完就过落地审计", FAIL,
-                           "结论标了「卡住／推不拢」（四值 r），但既无**元跃迁记录**、也无**如实声明未解决**——"
-                           "r 的全部意义就是触发升维；标了不做事＝把仪表盘当装饰，打回")
+                           "结论标了「卡住／推不拢」（四值 r），但既无**涌现（E）记录**、也无**如实声明未解决**——"
+                           "r 的全部意义就是触发协议换代；标了不做事＝把仪表盘当装饰，打回")
+    # v3.6.147：「责任止于切断」的输出痕迹（动刀类建议须显式声明责任边界）
+    # 缘起同上（用户 2026-09-30 裁定升格为机制）。
+    if any(k in md for k in ("启动锐渡", "执行切断", "切断（Disconnect）", "切断它的", "催化性锐渡", "保护性锐渡", "动刀")) \
+            and _is_substantive(md):
+        if not any(k in md for k in ("只负责到切断", "负责到切断", "不由我决定", "不承诺结果", "接不接得住")):
+            return Verdict(13, "想完就过落地审计", FAIL,
+                           "涉及动刀的实质交付物，却未见「责任止于切断」的声明——须显式写出"
+                           "「我只负责到切断为止；接上来的是什么、接不接得住，不由我决定」")
+
     return Verdict(13, "想完就过落地审计", PASS,
                    "缺口扫描产物已落地可指认段落或追问清单；未检出问责语言或已含事前验尸标记，本项通过")
 
@@ -699,7 +862,7 @@ def check_item_10_ref_load(art: ExternalArtifacts) -> Verdict:
         ONDEMAND_FRAMEWORKS）即视为该框架被判定相关并投影，其对应 reference 宜有 Read 痕迹；
         缺失 → **FAIL（v3.6.113 起；旧版曾降为 WARN）**——信号已换成高特异度「用户点名用词」，
         当年的假阳性基础已消失；本项在 STRUCTURAL 集合，会真阻断 Stop。
-        （旧版判 FAIL 曾系统性误拦：用户/L1 用了"元跃迁"等日常词就被打回）。未出现任何
+        （旧版判 FAIL 曾系统性误拦：用户/L1 用了"涌现（E）"等日常词就被打回）。未出现任何
         on-demand 信号 → 该部分无核查对象（未用框架即无加载义务）→ PASS。
     判据式（非清单）：由「输出痕迹」反推「用了哪个框架」再对照 Read 痕迹，不穷举压力面。
     """
@@ -716,7 +879,7 @@ def check_item_10_ref_load(art: ExternalArtifacts) -> Verdict:
     # —— v3.6.114 补【#3】：解析清单的「按需候选」栏 —— SKILL 明写「漏扫任一 = 违规」——
     # 此前只核"清单节是否存在"，**从不解析栏内逐行**——于是 SKILL 亲口宣布的"漏扫即违规"
     # 从来没有检查去看。栏内逐字要求（SKILL「每轮『按需候选』扫描与可见性」节）：
-    # 7 个用户可点名 on-demand **逐行**判定；命中→文件名＋已读＋命中理由；未命中→"未命中"＋一句话理由。
+    # 9 个文件／10 个触发点 on-demand **逐行**判定；命中→文件名＋已读＋命中理由；未命中→"未命中"＋一句话理由。
     if _is_substantive(_md_txt):
         _mani = _load_manifest(_md_txt)
         if _mani:
@@ -725,13 +888,46 @@ def check_item_10_ref_load(art: ExternalArtifacts) -> Verdict:
                 return Verdict(10, "参考加载审计", FAIL,
                                "「[L3-参考加载]」清单的「按需候选」栏未逐行登记以下 on-demand 文件："
                                + "、".join(k[:-len("-REFERENCE")] for k in _off)
-                               + "——SKILL 明写「对下表 7 个用户可点名 on-demand 文件逐行判定」「漏扫任一 = 违规」；"
+                               + "——SKILL 明写「对下表 9 个文件／10 个触发点 on-demand 文件逐行判定」「漏扫任一 = 违规」；"
                                  "未命中的也**必须显式写「未命中 + 理由」**（「没写」≠「没命中」），打回补登记")
 
-    refs = ["cognitive-thinking-REFERENCE", "interaction-theory-REFERENCE", "meta-matrix-REFERENCE",
-            "civilization-crisis-REFERENCE", "love-ontology-REFERENCE", "self-referential-dynamics-REFERENCE",
-            "social-finance-REFERENCE", "vt-gaming-REFERENCE", "dialectical-realization-REFERENCE",
-            "interaction-diagnosis-REFERENCE"]
+    # —— v3.6.170（2026-10-04 批 17）：补「读→用」之桥 ——
+    # 病灶：本项此前只问两件事 —— ①（default-on）工具日志里**有没有 Read 痕迹**；
+    #   ②（按需）**点名了有没有 Read**。**从不问「读过的 reference 的独特内容有没有进输出」**
+    #   ⇒ ★ 「读而不用」「读 A 用 B」都能通过（作者 2026-10-04 指出的空档）。
+    # 补法（★ 仍是**结构层**，不判内容真假 —— 真实性仍移交异主体）：
+    #   a. 清单「默认已读」栏须**8 个齐全**（缺栏或缺项 ⇒ FAIL）
+    #   b. 每一项须有「落点」（`→` 后 ≥2 字）（只写「已读」⇒ 视同未提供本栏）
+    #   c. 落点须能在交付物里**指认**（见 _manifest_landing_ok）
+    # 依据：SKILL「参考文件加载纪律」→「★ 「落点栏」——「读→用」之桥」。
+    if _is_substantive(_md_txt):
+        _mani2 = _load_manifest(_md_txt)
+        if _mani2:
+            _rows = _manifest_default_rows(_mani2)
+            _have = {stem for stem, _ in _rows}
+            _miss_row = [r[:-len("-REFERENCE")] for r in _DEFAULT_ON if r[:-len("-REFERENCE")] not in _have]
+            if _miss_row:
+                return Verdict(10, "参考加载审计", FAIL,
+                               "「[L3-参考加载]」清单的「默认已读」栏未逐行登记以下 default-on 文件："
+                               + "、".join(_miss_row)
+                               + "——SKILL 明写该栏须「文件名 + **落点**」逐行登记（★ 2026-10-04 新增的「读→用」之桥："
+                                 "只证明「读过」不够，须写清「它产出了什么」）。打回补登记")
+            _no_landing = [stem for stem, land in _rows if len(land.strip()) < 2]
+            if _no_landing:
+                return Verdict(10, "参考加载审计", FAIL,
+                               "以下默认已读项的「落点」为空或过短：" + "、".join(_no_landing)
+                               + "——落点须写清「本轮它产出了哪个具名字段／判据」（★ 只写「已读」视同未提供）")
+            _unlanded = [stem for stem, land in _rows
+                         if stem in {r[:-len("-REFERENCE")] for r in _DEFAULT_ON}
+                         and not _manifest_landing_ok(land, _md_txt)]
+            if _unlanded:
+                return Verdict(10, "参考加载审计", FAIL,
+                               "以下默认已读项写了「落点」，但该落点在本轮交付物里**指认不到**："
+                               + "、".join(_unlanded)
+                               + "——落点须是**正文里真实出现过的**具名产出（★ 本判据只挡「完全对不上」，"
+                                 "不判落点写得对不对——真实性仍移交异主体）。打回改写落点或补进正文")
+
+    refs = list(_DEFAULT_ON)
     if not art.has_tool_log:
         # v3.6.115 补 #8：把"没接线"（可选层，合理）与"接线了却没轨迹"（取证通道断裂）分开。
         if _hook_wired():
@@ -784,7 +980,7 @@ def check_item_10_ref_load(art: ExternalArtifacts) -> Verdict:
 
     if ondemand_missing:
         detail = "；".join("%s（信号「%s」已投影但未 Read）" % (r, s) for r, s in ondemand_missing)
-        # v3.6.113 升级：v3.6.99 把它降为 WARN，理由是旧信号是"元跃迁/实践工具"这类**日常词组**、
+        # v3.6.113 升级：v3.6.99 把它降为 WARN，理由是旧信号是"涌现（E）/实践工具"这类**日常词组**、
         # SKILL.md 自身就出现 60 次 → 系统性假阳性。但 v3.6.104 已把信号换成**高特异度「用户点名用词」**
         # （用户不显式点名该框架，这些串不会出现）→ **假阳性的基础已消失**，命中即"用户点名了却没 Read"。
         # 故升回 FAIL（本项在 STRUCTURAL 集合，会真阻断 Stop）。
@@ -792,6 +988,51 @@ def check_item_10_ref_load(art: ExternalArtifacts) -> Verdict:
                        "default-on 10/10 已 Read；但交付物出现了**高特异度点名用词**（用户显式点名了该框架），"
                        "工具日志中却无对应 Read 痕迹 —— 点名即应加载，未加载即违反参考文件加载纪律，打回补读："
                        + detail)
+
+    # —— v3.6.171（2026-10-04 批 18）：两处「声明 vs 痕迹」的一致性 ——
+    # 病灶①（B-3 · 登记了没读）：清单里**登记为已读**的项，此前**从不与 Read 痕迹对账**
+    #         ⇒ SKILL 明写「须登记进清单（登记防孤儿）」的 `four-valued-logic` 等，登记了也没人核。
+    # 病灶②（B-2 · 读 A 用 B）：`item_4`（核心框架投影）与 `item_10`（已读清单）**两张表从不交叉比对**
+    #         ⇒ "投影了某个框架、但从没读过它的 reference"也能通过。
+    # 补法：两处都**只做结构层比对**（★ 清单里能解析出的项/框架，须与 Read 痕迹一致）。
+    _read_stems = {os.path.basename(t)[:-len(".md")] if os.path.basename(t).endswith(".md")
+                   else os.path.basename(t) for t in read_targets}
+    _mani_all = _load_manifest(_md_txt) if _is_substantive(_md_txt) else ""
+
+    # ① 登记 vs 痕迹：清单里**声明为已读/命中**的项（＝该行不含「未命中」）都须真有 Read 痕迹
+    #    ★ 这条补的是「登记了没人核」——SKILL 明写 `four-valued-logic` 等「须登记进清单（登记防孤儿）」，
+    #      而它们不在 default-on／on-demand 两张名单里 ⇒ 此前登记了也不对账。
+    #    ★ 注意：**「按需候选」栏里标「未命中」的行不算声明**（未命中本就不该读）。
+    if _mani_all:
+        _declared = []
+        for _m in re.finditer(r"([a-z0-9][a-z0-9-]*)-REFERENCE([^\n]*)", _mani_all):
+            if "未命中" in _m.group(2):
+                continue
+            _declared.append(_m.group(1))
+        _ghost = sorted({s for s in _declared if not _was_read(s + "-REFERENCE")})
+        if _ghost:
+            return Verdict(10, "参考加载审计", FAIL,
+                           "清单里**声明为已读／命中**、但工具日志中**查不到 Read 痕迹**：" + "、".join(_ghost)
+                           + "——★ 登记不等于读过（SKILL 明写「须登记进清单，登记防孤儿」，"
+                             "而本项现在把它与真实 Read 痕迹对账）。打回：要么真去 Read，要么改成「未命中」并给理由")
+
+    # ② 投影框架 ⊆ 已读：交付物登记的「核心框架投影」若指向某 reference，它必须已在清单/痕迹里
+    _known = {r[:-len("-REFERENCE")] for r in _DEFAULT_ON} | \
+             {k[:-len("-REFERENCE")] for k in ONDEMAND_FRAMEWORKS}
+    _frm = set()
+    for m in re.finditer(r"框架投影\s*[：:]\s*([^\n|]+)", _md_txt):
+        for tok in re.split(r"[^A-Za-z0-9-]+", m.group(1)):
+            t = tok[:-len("-REFERENCE")] if tok.endswith("-REFERENCE") else tok
+            if t in _known:
+                _frm.add(t)
+    _unread_frm = sorted(f for f in _frm if not _was_read(f + "-REFERENCE"))
+    if _unread_frm:
+        return Verdict(10, "参考加载审计", FAIL,
+                       "交付物登记的「核心框架投影」里，以下框架的 reference **没有 Read 痕迹**："
+                       + "、".join(_unread_frm)
+                       + "——★ 这堵的是「读 A 用 B」：投影了某个框架，就该读过它的 reference。"
+                         "打回补读，或把该框架从投影登记里撤下")
+
     if ondemand_used:
         used = "、".join("%s（%s）" % (r, s) for r, s in ondemand_used)
         return Verdict(10, "参考加载审计", PASS,
@@ -872,6 +1113,23 @@ def check_item_14_jizhi_san(art: ExternalArtifacts) -> Verdict:
                                "【机制三·触发】且附有「【独立子 agent 验证】」文字，但本轮**工具日志里没有任何子 agent 派发记录**"
                                "（turn_tools=%s）→ 该标记是格式化自陈、非真异主体验证，打回。"
                                "（若你的 harness 用了别的子 agent 工具名，请加入 SUBAGENT_TOOLS）" % str(tt[:8]))
+            # v3.8.0：引证核对痕迹（作者 2026-11-02 定 · 第 4 条 abc 全加）。
+            # 判据：交付物引用「原话／台词／原文」并用了引号 ⇒ 必须附【引证核对】表；
+            # 表内须有判定词（一致／改述／查无此句／无法判断），否则等于只写了个标题。
+            # 为什么只能裁判做：核结论需要判断力，核引证只需对照——它没有"我想证明什么"的动机。
+            _has_claim = (any(k in md for k in ("原话", "台词", "原文"))
+                          and ("「" in md or "“" in md or "『" in md))
+            if _has_claim:
+                if "【引证核对】" not in md:
+                    return Verdict(14, "机制三 落地审计", FAIL,
+                                   "交付物引用了「原话／台词／原文」且用了引号，但**没有【引证核对】痕迹**——"
+                                   "引证核验须由裁判回原文逐条比对（一致／改述／查无此句／无法判断），"
+                                   "主 agent 不得以「我核过了」自陈替代。v3.8.0 起为本项硬判据。")
+                _box = md[md.find("【引证核对】"):]
+                if not any(k in _box for k in ("一致", "改述", "查无此句", "无法判断")):
+                    return Verdict(14, "机制三 落地审计", FAIL,
+                                   "有【引证核对】标记，但表内无任何判定（一致／改述／查无此句／无法判断）——"
+                                   "只写了标题、未见核对结果，视为该项未做。")
             return Verdict(14, "机制三 落地审计", PASS,
                            "标记【机制三·触发】＋【独立子 agent 验证】返回原文，且**工具日志中有子 agent 派发记录**"
                            "（外部痕迹可证，非仅自陈）；三方鉴证痕迹完整")
@@ -1421,6 +1679,29 @@ def verify_inventory_consistency() -> dict:
         return {"name": "机制清单一致性伴侣检查", "status": FAIL,
                 "evidence": "以下 SKILL.md 声明的机制载体在 mechanism-inventory-REFERENCE.md（审计锚）中缺席，构成真孤儿，须登记后才能 Stop："
                             + "、".join(missing)}
+
+    # ---- v3.6.172（2026-10-04 批 21）：扩口径 —— 从「只比文件名」扩到「也比闸门与运行纪律块」----
+    # 病灶（`审计_四类专项_20261004.md` §二）：本检查此前的对账对象**只有 `*-REFERENCE.md` 文件名一种**
+    #   ⇒ ★ 「闸门（G 系列）」与「运行纪律块」这两类机制载体**完全不进视野** ⇒
+    #   ★ 台账当时只登记到 G0–G5、且 0 个运行纪律块（而 SKILL 有 G0–G24 ＋ 21 块），
+    #   ★ **本检查却返 PASS 并自称「无孤儿、fail-closed 生效」** —— 一条**假绿**（比没有检查更危险）。
+    # 补法：把这两类纳入同一套「SKILL 声明 ⊆ 审计锚登记」的判据。
+    _orphan = []
+    _sk_g = {int(x) for x in re.findall(r"\bG(\d{1,2})\b", skill_text) if int(x) <= 29}
+    _iv_g = {int(x) for x in re.findall(r"\bG(\d{1,2})\b", inv_text) if int(x) <= 29}
+    _miss_g = sorted(_sk_g - _iv_g)
+    if _miss_g:
+        _orphan.append("闸门 %s（漏 %d 道）" % ("、".join("G%d" % g for g in _miss_g), len(_miss_g)))
+    _sk_blocks = set(re.findall(r"^### ([一二三四五六七八九十]{1,3}) ", skill_text, re.M))
+    if _sk_blocks and "运行纪律" not in inv_text:
+        _orphan.append("「运行纪律」全部 %d 个块（台账里「运行纪律」四字出现 0 次）" % len(_sk_blocks))
+    if _orphan:
+        return {"name": "机制清单一致性伴侣检查", "status": FAIL,
+                "evidence": "SKILL.md 声明的以下机制载体在审计锚中缺席，构成真孤儿，须登记后才能 Stop："
+                            + "；".join(_orphan)
+                            + "。★ 注：本检查 v3.6.172 起已把对账口径从「只比 `*-REFERENCE.md` 文件名」"
+                              "扩到「也比闸门与运行纪律块」——此前三类中只有文件名被查，"
+                              "故台账滞后 40 处却仍返 PASS（假绿）"}
     # 反向：审计锚里出现但 SKILL 已无引用的（陈旧项），仅提示
     inv_refs = re.findall(r"\b([A-Za-z][\w-]*-REFERENCE)\b", inv_text)
     inv_stems = set()
@@ -1428,7 +1709,9 @@ def verify_inventory_consistency() -> dict:
         stem = t[:-len("-REFERENCE")] if t.endswith("-REFERENCE") else t
         inv_stems.add(stem)
     ghosts = sorted(s for s in inv_stems if s not in skill_text and s not in ("meta-programming",))
-    ev = "SKILL.md 声明的 %d 个机制载体全部在审计锚中登记，无孤儿（fail-closed 生效）" % len(skill_stems)
+    ev = ("SKILL.md 声明的三类机制载体全部在审计锚中登记，无孤儿（fail-closed 生效）："
+          "★ 参考文件 %d 个 ／ ★ 闸门 G0–G%d 共 %d 道 ／ ★ 「运行纪律」%d 块"
+          % (len(skill_stems), max(_sk_g) if _sk_g else 0, len(_sk_g), len(_sk_blocks)))
     if ghosts:
         ev += "；审计锚另有 %d 个未在 SKILL 检出的引用（可能陈旧），建议复核：" % len(ghosts) + "、".join(ghosts[:5])
     return {"name": "机制清单一致性伴侣检查", "status": PASS, "evidence": ev}

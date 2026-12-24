@@ -125,7 +125,7 @@ def main():
         now = _now_iso()
         ymd = datetime.now().strftime("%Y%m%d")
         seq = _next_seq(ledger, ymd)
-        written, skipped, downgraded = 0, 0, 0
+        written, skipped, downgraded, autofilled = 0, 0, 0, 0
         os.makedirs(os.path.dirname(ledger), exist_ok=True)
         with open(ledger, "a", encoding="utf-8", newline="\n") as lf:
             for ln in raw_lines:
@@ -151,6 +151,13 @@ def main():
                         downgraded += 1
                 mid = "mem_%s_%03d" % (ymd, seq)
                 seq += 1
+                # 时空坐标必填（user 2026-09-28 定调）——缺则由本 hook 兜底补齐，并报数
+                stz = c.get("spatiotemporal")
+                if not isinstance(stz, dict) or not stz.get("at"):
+                    stz = {"at": now,
+                           "place": {"province": "unknown", "city": "unknown", "county": "unknown"},
+                           "_auto_filled": True}
+                    autofilled += 1
                 entry = {
                     "id": mid,
                     "type": t,
@@ -162,6 +169,7 @@ def main():
                     "confidence": c.get("confidence", 0.8),
                     "confirmations": 1 if st == "confirmed" else 0,
                     "status": st,
+                    "spatiotemporal": stz,
                     "created_at": now,
                     "last_used_at": None,
                     "valid_until": c.get("valid_until"),
@@ -181,6 +189,8 @@ def main():
             msg += "（跳过 %d 条非法候选）" % skipped
         if downgraded:      # v3.6.128 修（终审 B⑦）：降级也要报出来，不静默
             msg += "（其中 %d 条因缺机制三裁决引用、已降级为 tentative）" % downgraded
+        if autofilled:      # 时空坐标兜底同样报出来，不静默
+            msg += "（其中 %d 条缺时空坐标，已用落盘时刻＋unknown 补齐）" % autofilled
         _emit({"continue": True, "systemMessage": msg})
     except Exception as e:
         # fail-open：记忆旁路异常绝不阻塞 Stop

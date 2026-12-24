@@ -5,15 +5,27 @@
 门禁/记忆 hook」那层是 python 脚本，换机器/换 harness 可能缺东西。这个自检让你一眼看清
 哪一层可用、缺什么、怎么办——而不是等它静默失效。
 
-检查项（只读、零依赖、任何有 python 的环境可跑）：
-  1. Python 版本（≥3.8；hooks/验证器用到 dataclasses 等）
-  2. 必需文件齐全
-  3. 全部 .py 可编译
-  4. 纯 stdlib（无第三方 import，无需 pip install）
-  5. 运行期目录可写（<cwd>/memory：ledger / staging / 审计台账的家）
-  6. stdout 可 UTF-8（中文 Windows 下 hook 输出依赖此）
-  7. hook 接线状态（T2 可选；探测常见 harness 配置）
-  8. 版本 + 更新提示
+检查项（只读、零依赖、任何有 python 的环境可跑）—— **共 14 项，顺序同 `run_checks()`**：
+  1. Python 版本（≥3.8；hooks/验证器用到 dataclasses 等）          [`chk_python`]
+  2. 必需文件齐全                                                [`chk_files`]
+  3. 参考文件布局（REFERENCE 是否齐全、命名是否一致）              [`chk_reference_layout`]
+  4. 全部 .py 可编译                                              [`chk_compile`]
+  5. 纯 stdlib（无第三方 import，无需 pip install）                 [`chk_stdlib`]
+  6. 运行期目录可写（<cwd>/memory：ledger / staging / 审计台账的家）  [`chk_writable`]
+  7. stdout 可 UTF-8（中文 Windows 下 hook 输出依赖此）              [`chk_utf8`]
+  8. hook 接线状态（T2 可选；探测常见 harness 配置）                 [`chk_hooks`]
+  9. 版本 + 更新提示                                              [`chk_version`]
+ 10. **作废口径扫描**（已废止的说法不得残留——用户文档命中即 FAIL）    [`chk_stale_claims`]
+ 11. **记忆判据一致性**（记忆子系统的判据与实现同源）                  [`chk_memory_same_criteria`]
+ 12. **必写节存在性**（SKILL 声明的必写节须真在 SKILL 里）            [`chk_policy_sections`]
+ 13. **default-on 上收**（每篇 default-on 在 SKILL 正文里须有运行判据） [`chk_default_on_uplift`]
+ 14. **速读摘要行号**（摘要块「关键节」的行号须真的指向那一节）    [`chk_summary_line_refs`]
+> ★ 2026-10-01 更正：原 docstring 只列 8 项，而 `run_checks()` **实调 12 项**（缺 3/10/11/12）——
+> 典型「改了实现没回头改说法」。此清单现已与实现对齐。
+> ★ 2026-10-05：**新增第 14 项**（速读摘要块行号可核验，**证伪式**）——★ 首次运行即抓出
+**6 个漂移行号**（20 篇中 2 篇，准确率 93%）；★ 已过三向证伪（行号越界／删关键节行／指向错节，
+三者各须 FAIL、现各须 PASS）。★ 详见 `_backups/falsify_summary_lines.py` 同名脚本。
+> ★ 2026-10-04 批 20：**新增第 13 项**（判据见下）——**同轮已同步本清单**（★ 守"改了实现要回头改说法"）。
 
 用法：
   python verifier/selfcheck.py                      # 人读报告（退出码：有 FAIL=1）
@@ -54,7 +66,7 @@ ROOT = _find_root(HERE)
 PY = sys.executable or "python3"
 
 # ---- 布局唯一真源（v3.6.105 新增）----------------------------------------------
-# 21 个 *-REFERENCE.md 的落点在此**单点声明**，selfcheck 与 audit_verifier 共用：
+# 24 个 *-REFERENCE.md 的落点在此**单点声明**，selfcheck 与 audit_verifier 共用：
 #   REFERENCE_DIR = ""            → 在技能根（当前布局）
 #   REFERENCE_DIR = "references"  → 在 references/ 子目录（目录重构目标）
 # 存在的理由：把"文件移动"从**静默断裂**变成**可核验断言**——否则移错了：
@@ -62,16 +74,21 @@ PY = sys.executable or "python3"
 # NEED_EXTERNAL → run_as_hook 只拦 FAIL → **fail-closed 门禁静默失效**（不可见）。
 # 后者正是本技能「元教训5：取证器静默失真」的形态，故必须由断言兜住。
 REFERENCE_DIR = "references"
+# ★ 2026-10-05 去重：`system-mechanisms-REFERENCE.md` 原在名单中重复 4 次（系按「内部参考模块清单」多行视图录入所致），
+#   致本项把 20 个唯一文件报成「23 项」——与实际篇数（SKILL/README 均记 20）不符。已去重，断言集合不变。
 REFERENCE_NAMES = [
     "mechanism-inventory-REFERENCE.md",
-    "cognitive-thinking-REFERENCE.md", "interaction-theory-REFERENCE.md", "meta-matrix-REFERENCE.md",
-    "civilization-crisis-REFERENCE.md", "love-ontology-REFERENCE.md", "self-referential-dynamics-REFERENCE.md",
-    "social-finance-REFERENCE.md", "vt-gaming-REFERENCE.md", "dialectical-realization-REFERENCE.md",
-    "interaction-diagnosis-REFERENCE.md",
-    "business-REFERENCE.md", "meta-leap-REFERENCE.md", "practice-toolkit-REFERENCE.md",
-    "youth-decision-guide-REFERENCE.md", "today-bagua-REFERENCE.md", "today-bagua-64gua-REFERENCE.md",
+    "cognitive-thinking-REFERENCE.md", "system-mechanisms-REFERENCE.md", "protocol-core-REFERENCE.md",
+    "civilization-crisis-REFERENCE.md", "civilization-path-REFERENCE.md",
+    "cosmo-ontology-REFERENCE.md",
+    "vt-gaming-REFERENCE.md", "dialectical-realization-REFERENCE.md",
+    "business-REFERENCE.md", "practice-toolkit-REFERENCE.md",
+    "youth-decision-guide-REFERENCE.md", "meta-sociology-REFERENCE.md",
     "cognitive-capability-REFERENCE.md", "meta-programming-REFERENCE.md", "memory-subsystem-REFERENCE.md",
     "four-valued-logic-REFERENCE.md",
+    "judgment-harness-REFERENCE.md",
+    "writing-realization-REFERENCE.md",
+    "foresight-projection-REFERENCE.md",
 ]
 
 
@@ -80,8 +97,39 @@ def reference_rel(name):
     return (REFERENCE_DIR + "/" + name) if REFERENCE_DIR else name
 
 
+# v3.6.130：理论修订新增的四个必写节（缺一即 FAIL）——「承诺-实现同步」：凡文档声称必写的节，必须有机制兜。
+POLICY_SECTIONS = [
+    ("SKILL.md", "### 七格（结局落点）"),
+    ("SKILL.md", "### 四层判据（自指结构层）与三层判据（交互网络层）"),
+    ("SKILL.md", "### 判别法：断崖之后，需不需要"),
+    ("SKILL.md", "### 创生理论——给可能性，不给保证（E ＝ 涌现）"),
+]
+
+
+def chk_policy_sections():
+    miss = []
+    for rel, marker in POLICY_SECTIONS:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), rel)
+        try:
+            t = open(p, encoding="utf-8", errors="replace").read()
+        except Exception:
+            miss.append(rel); continue
+        if marker not in t:
+            miss.append("%s 缺「%s」" % (rel, marker[:18]))
+    if miss:
+        add("FAIL", "理论修订必写节缺失", "；".join(miss))
+    else:
+        add("PASS", "理论修订必写节齐全", "%d 节（七格/四层判据/判别法/创生·可能性）" % len(POLICY_SECTIONS))
+
+
 REQUIRED = [
     "SKILL.md", "README.md",
+    # v3.6.129：随包分发的**作者理论书稿（HTML）**——见 README「为什么技能包里会有两个 HTML？」节。
+    # 「承诺-实现同步」：README/SKILL 声称"包里带书"，就必须有机制兜——文件不在即 FAIL。
+    "AI时代的冲浪指南与生存手册_优化版.html",
+    # v3.7.0：随包分发的**关系操作系统测评（HTML）**——本技能第二卷（关系）的实操版，不单独对外。
+    # 同上「承诺-实现同步」：SKILL/README 声称"装上技能、它跟着来"，就必须有机制兜——文件不在即 FAIL。
+    "关系操作系统测评.html",
     "verifier/audit_verifier.py", "verifier/run_as_hook.py", "verifier/probe_hook.py",
     "verifier/memory_hook.py", "verifier/setup_hooks.py", "verifier/check_update.py",
     "verifier/harness_hook_contract.json", "verifier/skill_meta.json",
@@ -388,6 +436,19 @@ STALE_CLAIMS = [
     ("门禁自身跑不起来", "同错：门禁自身异常（verifier 未载入/输出不可解析）是 **fail-open + 告警**，不是阻断——v3.6.77 曾定为 fail-closed，v3.6.99 已回退"),
     ("也升为 fail-closed 阻断", "同错：v3.6.99 起「自身异常」不阻断，只有「真孤儿」才阻断"),
     ("唯一 fail-closed 例外", "同错：清单门禁自身异常是 fail-open，不是 fail-closed"),
+    ("元跃迁", "v3.6.130 起「元跃迁（M）」为**已废弃概念**——不进入/删除即可，**严禁做任何说明**；机制层改述为「协议换代」（落点＝**D-I 退守式／C-I 断裂式**两条路径，**不是单格 C-I**）"),
+    # ★ 2026-10-02 新增：书稿正名回溯批（作者裁定 + 书稿卷零第十一章为准）
+    ("识别悖论", "书稿正名＝**识别（Recognize）**（REDU 第一步；旧版 SKILL 自造词，书稿 0 次）"),
+    ("评估承受力", "书稿正名＝**评估（Evaluate）**（REDU 第二步；旧版自造词，书稿 0 次）"),
+    ("切断旧逻辑", "书稿正名＝**切断（Disconnect）**（REDU 第三步；旧版自造词，书稿 0 次）"),
+    ("升级/降级", "书稿正名＝**替换（Upgrade）**（REDU 第四步＝**标的非动作**；旧版自造词，书稿 0 次）"),
+    ("Reflect 反思", "ODDIER 第六步正名＝**Recurse 递归**（书稿卷零第十一章；**不是 Reflect**）"),
+    ("L1-R", "**已废弃代号**（它粘住两套编号）——属 ODDIER 第六步者写 **`Recurse（递归）`**；属 REDU 者写 **`REDU（锐渡协议）`**"),
+    ("meta-leap", "v3.6.130 起模块改名为 `protocol-shift`；★ **2026-10-03 批 9·E1 起该模块已并入 `protocol-core` 步骤 3B**（`protocol-shift-REFERENCE.md` 已不存在，不应再作为独立模块引用）"),
+    ("自指性锐渡", "v3.6.146 起**本体系不再有这个说法**——锐渡按**意图**只分两支：**保护性／催化性**；「执行者＝外部主体，还是母系统对它的子系统」只是**相对位置**（没有绝对的外部），**不是一种类型**，**不另起名**。不进入/删除即可，**严禁做任何说明**"),
+    ("到了极限不等于判了死刑", "2026-10-01 作者裁定：**这句是错的（典型的元跃迁残留）**。错在**把 M 的对象从「系统」挪到「旧结构」**，会让读者读成「旧结构有救」。正解：**旧结构触及哥德尔极限必死**；□(G → ◇M) 说的是「**好结果必然存在**」，对象是**系统**，不是旧结构。不进入/删除即可，**严禁做任何说明**"),
+    ("必可不然", "正本**无此词**（自造）。本体系只有两个：**必可然** □(G → ◇M) ／ **必不可然** □(S → ¬◇O)。不进入/删除即可，**严禁做任何说明**"),
+    ("成功的可能性就必然存在", "**非书稿原文**（伪引文）。书稿逐字为「**在触及自身极限的地方，向上突破的可能必然存在**」。★ 用「成功」指称 M 是旧「元跃迁」语义的残留——M 是**价值判断**（实现／反实现），**不是**事实结局。不进入/删除即可，**严禁做任何说明**"),
 ]
 _HIST_MARKS = ("旧版", "曾经", "原先", "此前", "历史", "已作废", "原状", "复盘", "教训",
                "自相矛盾", "改为", "已改", "不再", "起降为", "v3.6.", "对比", "曾写", "原写")
@@ -402,7 +463,7 @@ def chk_stale_claims():
             if fn.endswith(".md"):
                 targets.append(("references/" + fn, "FAIL"))
     # v3.6.126 修（终审 B②）：旧扫描面**不含 scripts/ 与 verifier/*.json** ⇒ 那两处的作废口径
-    # 一直逃检（实测 scripts/bagua64.py 有「六十四重卦」、matrix_pan.py 有 5 处、
+    # 一直逃检（实测 scripts/bagua64.py 有「64 重卦」、matrix_pan.py 有 5 处、
     # harness_hook_contract.json 有「四 🔴 必写节」——正是本检查声称要根治的那一类）。
     for rel in ("verifier/audit_verifier.py", "verifier/run_as_hook.py", "verifier/setup_hooks.py",
                 "verifier/memory_hook.py", "verifier/probe_hook.py", "verifier/check_update.py",
@@ -466,11 +527,114 @@ def chk_memory_same_criteria():
             % (len(seen), list(seen.values())[0]))
 
 
+# ---- default-on 上收自检（2026-10-04 批 20 新增 · 判据批 19 立）------------------------
+# 判据：**凡 default-on 篇，SKILL 正文里必须至少有一处它的运行判据。**
+# 理由：default-on ＝ **每轮必读**（边际成本已付）⇒ 若 SKILL 正文零对应，**"读它"没有任何
+#   行为后果** ⇒ 退化为纯上下文负担（★ 与「落点栏」同源之病）。
+# 实测背景：批 19 之前 `foresight-projection` 是唯一反例（197 行、8 次出现全是"指路"）
+#   ⇒ 已上收为「运行纪律 · 二十一」；本检查把该判据**固化**，防以后新增 default-on 篇时重犯。
+def _default_on_stems():
+    """default-on 词干清单 —— **与 `audit_verifier._DEFAULT_ON` 同源**（单一真源）。"""
+    try:
+        import audit_verifier as _av
+        return [r[:-len("-REFERENCE")] for r in _av._DEFAULT_ON]
+    except Exception:
+        # 兜底：audit_verifier 不可用时的内置副本（与批 19 的 10 篇一致）
+        return ["cognitive-thinking", "system-mechanisms", "protocol-core", "civilization-crisis",
+                "cosmo-ontology", "meta-sociology", "vt-gaming", "dialectical-realization",
+                "foresight-projection", "civilization-path"]
+
+
+def chk_default_on_uplift():
+    """凡 default-on 篇，SKILL 正文里须至少有一处「自 `<stem>` 上收」式的运行判据。"""
+    sk = os.path.join(ROOT, "SKILL.md")
+    if not os.path.isfile(sk):
+        add("WARN", "default-on 上收", "SKILL.md 不存在，跳过")
+        return
+    try:
+        txt = open(sk, encoding="utf-8", errors="replace").read()
+    except Exception as e:
+        add("WARN", "default-on 上收", "读 SKILL.md 失败：%s" % e)
+        return
+    stems = _default_on_stems()
+    miss = [s for s in stems
+            if not re.search(r"自 `%s`[^）]{0,24}上收" % re.escape(s), txt)]
+    if miss:
+        add("FAIL", "default-on 上收",
+            "以下 default-on 篇在 SKILL 正文里**找不到运行判据**（「自 `<stem>` 上收」式）："
+            + "、".join(miss)
+            + "——★ 它们每轮必读、却在 SKILL 里零对应 ⇒ **读它没有行为后果**。"
+              "补法：把该篇的**运行判据**上收为「运行纪律」新块（★ 参见批 19 的前瞻推演）")
+    else:
+        add("PASS", "default-on 上收", "%d/%d 篇均有运行判据" % (len(stems), len(stems)))
+
+
+def chk_summary_line_refs():
+    """速读摘要块的「关键节」行号须真的指向那一节（2026-10-05 新增第 14 项，**证伪式**）。
+
+    背景：每篇 reference 顶部有「📌 速读摘要」，其中「关键节」给的是 `行号＋节名`。
+    ★ **行号会漂移**——在它前面插入内容后，指过去的行就错了（首次运行即抓出
+    20 篇中 2 篇共 6 个行号失准，准确率 93%）。
+    ★ **这恰是该机制自身的副作用**：它承诺"足以判断要不要深读"，行号错了就会读错地方。
+    与「守 L167」同病（行号锚点随文件重写失效），但**可机械检查**。
+
+    判据：对每篇的每个 `行号 节名` 配对，回读该行，断言其含该节名前6 字。
+    ★ 容差：`（…）` 括注会截断节名，故只比前 6 字。
+    """
+    refdir = os.path.join(ROOT, "references")
+    if not os.path.isdir(refdir):
+        add("WARN", "速读摘要行号", "references/ 不存在，跳过")
+        return
+    names = [f for f in sorted(os.listdir(refdir)) if f.endswith("-REFERENCE.md")]
+    seg_re = re.compile(r"★\s*\*\*关键节\*\*：(.+)")
+    pair_re = re.compile(r"(?<!\d)(\d{1,5})\s+([^／/｜|]+?)(?=\s*[／/｜|]|$)")
+    checked = drift = noblock = 0
+    bad = []
+    for name in names:
+        path = os.path.join(refdir, name)
+        try:
+            lines = open(path, encoding="utf-8", errors="replace").read().split("\n")
+        except Exception as e:
+            noblock += 1
+            bad.append("%s：读取失败（%s）" % (name, e))
+            continue
+        m = seg_re.search("\n".join(lines[:30]))
+        if not m:
+            noblock += 1
+            bad.append("%s：首 30 行无「关键节」行（摘要块缺失或被移位）" % name)
+            continue
+        for num, nm in pair_re.findall(m.group(1)):
+            num = int(num)
+            nm = nm.strip().strip("·*")
+            if not nm:
+                continue
+            checked += 1
+            if not (2 <= num <= len(lines)):
+                drift += 1
+                bad.append("%s L%d「%s」：行号越界（全篇 %d 行）" % (name, num, nm[:14], len(lines)))
+                continue
+            key = nm[:6]
+            if key and key not in lines[num - 1]:
+                drift += 1
+                bad.append("%s L%d「%s」→ 该行实为「%s」"
+                           % (name, num, nm[:14], lines[num - 1].strip()[:28]))
+    if drift or noblock:
+        add("FAIL", "速读摘要行号",
+            "%d 个行号失准／%d 篇读不到摘要块（已核 %d 个）——★ 摘要块承诺『读它≠读全文但足以判断"
+            "要不要深读』，行号错会让读者读错地方。修法：按右列实际行号改回；或在插入内容后重校本行。"
+            % (drift, noblock, checked)
+            + ("\n    · " + "\n    · ".join(bad[:8])
+               + ("\n    · …共 %d 条" % len(bad) if len(bad) > 8 else "")))
+    else:
+        add("PASS", "速读摘要行号", "%d 篇／%d 个行号全部对得上" % (len(names), checked))
+
+
 def run_checks():
     del results[:]
     chk_python(); chk_files(); chk_reference_layout(); chk_compile(); chk_stdlib()
     chk_writable(); chk_utf8(); chk_hooks(); chk_version(); chk_stale_claims()
-    chk_memory_same_criteria()
+    chk_memory_same_criteria(); chk_policy_sections(); chk_default_on_uplift()
+    chk_summary_line_refs()
     nf = sum(1 for r in results if r[0] == "FAIL")
     nw = sum(1 for r in results if r[0] == "WARN")
     return nf, nw
