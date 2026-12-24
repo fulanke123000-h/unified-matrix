@@ -112,6 +112,8 @@ cp -r unified-matrix/技能包 ~/.claude/skills/unified-matrix
 
 [MIT](LICENSE) © 2026 侯泽宇（学马克思的侯学长 / 有易）
 
+> 商用、二创、二次分发均无需另行授权，保留版权声明即可；也欢迎把改进提回本仓库。
+
 ---
 
 ## For English readers
